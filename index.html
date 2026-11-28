@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Citas Sin Huecos — Recordatorios y relleno de cancelaciones para tu negocio</title>
+<meta name="description" content="Servicio manejado de recordatorios bilingües por texto y WhatsApp, confirmación de citas y relleno de cancelaciones desde tu lista de espera. Para barberías, salones de uñas y clínicas dentales. Desde $39/mes.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0f766e; --teal-dark:#0b4f4a; --teal-deep:#083f3a;
+  --teal-mid:#14b8a6; --teal-soft:#ccfbf1; --teal-pale:#f0fdfa;
+  --ink:#12312e; --muted:#5b7370; --line:#d7e8e5;
+  --white:#ffffff; --red:#dc2626; --red-bg:#fef2f2;
+  --green:#15803d; --green-bg:#f0fdf4; --amber:#b45309; --amber-bg:#fffbeb;
+  --wa:#22c55e; --wa-dark:#16a34a;
+  --radius:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#e6f2f0;color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+/* ===== Barra superior tipo agenda ===== */
+.topbar{background:var(--teal-deep);color:#fff}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.2px}
+.brand-mark{width:38px;height:38px;background:#fff;color:var(--teal-dark);border-radius:9px;display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+.brand small{display:block;font-weight:600;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#99f6e4}
+.topbar .clock{font-size:13px;color:#ccfbf1;border:1px solid rgba(255,255,255,.28);padding:6px 12px;border-radius:999px}
+.topbar .clock b{color:#fff}
+
+/* ===== Hoja de agenda ===== */
+.sheet{background:var(--white);border-radius:0 0 22px 22px;box-shadow:0 18px 50px rgba(8,63,58,.16);overflow:hidden;margin-bottom:26px}
+.sheet-head{padding:34px 34px 8px}
+.kicker{display:inline-block;background:var(--teal-pale);border:1px solid var(--teal-soft);color:var(--teal-dark);font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(32px,5.4vw,54px);line-height:1.04;letter-spacing:-.5px;color:var(--teal-deep);margin:16px 0 12px}
+h1 .hl{color:var(--teal);border-bottom:6px solid var(--teal-soft)}
+.lede{font-size:clamp(16px,2.2vw,19px);color:#33524e;max-width:760px}
+.lede b{color:var(--teal-dark)}
+
+/* Cinta de la semana */
+.week-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin:24px 34px 0}
+.week-strip div{padding:10px 6px;text-align:center;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);background:#f7fbfa;border-right:1px solid var(--line)}
+.week-strip div:last-child{border-right:0}
+.week-strip div.today{background:var(--teal);color:#fff}
+.week-strip div span{display:block;font-size:19px;letter-spacing:0;color:var(--ink);margin-top:2px}
+.week-strip div.today span{color:#fff}
+
+/* Cómo funciona: 3 horas de la agenda */
+.how{padding:26px 34px 6px}
+.how h2,.sec h2{font-size:clamp(21px,3vw,27px);color:var(--teal-deep);letter-spacing:-.3px}
+.how h2 small,.sec h2 small{display:block;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--teal);margin-bottom:5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:16px}
+.step{padding:20px;border-right:1px dashed var(--line);background:#fff}
+.step:last-child{border-right:0}
+.step .time{font-size:12px;font-weight:800;color:var(--teal);letter-spacing:1px;text-transform:uppercase}
+.step h3{font-size:17px;margin:6px 0 6px;color:var(--teal-deep)}
+.step p{font-size:14.5px;color:#3d5a56}
+.step .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:15px;margin-bottom:8px}
+.step.fill{background:var(--teal-pale)}
+
+/* ===== Secciones ===== */
+.sec{padding:30px 34px}
+.sec.alt{background:#f7fbfa;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.muestra-tag{display:inline-block;background:var(--amber-bg);border:1.5px dashed var(--amber);color:var(--amber);font-weight:900;font-size:12px;letter-spacing:1.6px;padding:5px 12px;border-radius:8px;text-transform:uppercase}
+.sec p.intro{color:#3d5a56;max-width:760px;margin-top:8px;font-size:15.5px}
+
+/* Rejilla semanal MUESTRA */
+.agenda{margin-top:18px;border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
+.agenda-head{display:grid;grid-template-columns:64px repeat(6,1fr);background:var(--teal-deep);color:#fff;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.agenda-head div{padding:10px 8px;text-align:center;border-right:1px solid rgba(255,255,255,.15)}
+.agenda-head div:last-child{border-right:0}
+.agenda-row{display:grid;grid-template-columns:64px repeat(6,1fr);border-top:1px solid var(--line);min-height:74px}
+.agenda-row .hour{display:flex;align-items:flex-start;justify-content:center;padding-top:10px;font-size:12px;font-weight:800;color:var(--muted);background:#f7fbfa;border-right:1px solid var(--line)}
+.cell{border-right:1px solid var(--line);padding:7px}
+.cell:last-child{border-right:0}
+.cell.empty{background:repeating-linear-gradient(45deg,#fff,#fff 8px,#f4faf9 8px,#f4faf9 16px)}
+.appt{border-radius:9px;padding:8px 9px;font-size:12.5px;line-height:1.35;height:100%}
+.appt b{display:block;font-size:13px}
+.appt .st{font-size:10.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
+.appt.ok{background:var(--teal-pale);border:1px solid var(--teal-soft);color:#134e4a}
+.appt.ok .st{color:var(--teal)}
+.appt.cancel{background:var(--red-bg);border:1.5px solid #fecaca;color:#7f1d1d;text-decoration:none}
+.appt.cancel .st{color:var(--red)}
+.appt.cancel b{text-decoration:line-through}
+.appt.filled{background:var(--green-bg);border:1.5px solid #bbf7d0;color:#14532d}
+.appt.filled .st{color:var(--green)}
+.arrow-cell{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--teal);font-weight:900;background:#fff!important}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:13px;height:13px;border-radius:4px;display:inline-block}
+.note{font-size:13px;color:var(--muted);margin-top:10px;font-style:italic}
+
+/* Conversación WhatsApp MUESTRA */
+.chat-wrap{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;margin-top:18px}
+.phone{background:#0b141a;border-radius:26px;padding:12px;box-shadow:0 14px 34px rgba(8,63,58,.22)}
+.phone-screen{background:#ece5dd;border-radius:18px;overflow:hidden}
+.phone-head{background:#075e54;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;background:#fff;color:#075e54;display:grid;place-items:center;font-weight:900;font-size:14px;flex:0 0 auto}
+.phone-head b{font-size:14.5px;display:block;line-height:1.2}
+.phone-head small{font-size:11.5px;color:#c8e6c9}
+.chat{padding:16px 12px 18px;display:flex;flex-direction:column;gap:9px}
+.day{align-self:center;background:#fff;font-size:11px;color:#667781;padding:4px 10px;border-radius:8px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.bubble{max-width:84%;padding:8px 11px 6px;border-radius:10px;font-size:14px;line-height:1.45;box-shadow:0 1px 1px rgba(0,0,0,.1);position:relative}
+.bubble .t{display:block;text-align:right;font-size:10.5px;color:#667781;margin-top:3px}
+.bubble.in{background:#fff;align-self:flex-start;border-top-left-radius:2px}
+.bubble.out{background:#dcf8c6;align-self:flex-end;border-top-right-radius:2px}
+.bubble .who{font-size:11px;font-weight:800;color:#075e54;letter-spacing:.4px;text-transform:uppercase;margin-bottom:2px}
+.chat-points h3{color:var(--teal-deep);font-size:18px;margin-bottom:10px}
+.chat-points ul{list-style:none}
+.chat-points li{padding:11px 0 11px 30px;position:relative;border-bottom:1px dashed var(--line);font-size:15px;color:#33524e}
+.chat-points li:last-child{border-bottom:0}
+.chat-points li::before{content:"✓";position:absolute;left:0;top:10px;width:21px;height:21px;border-radius:50%;background:var(--teal);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+.chat-points li b{color:var(--teal-deep)}
+
+/* Comparación */
+.pain{background:#fff7ed;border:1.5px solid #fed7aa;border-radius:var(--radius);padding:18px 20px;margin-top:18px;display:flex;gap:14px;align-items:flex-start}
+.pain .big{font-size:30px;line-height:1}
+.pain p{font-size:15.5px;color:#7c2d12}
+.pain p b{color:#9a3412}
+table.compare{width:100%;border-collapse:collapse;margin-top:18px;background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:15px}
+table.compare th,table.compare td{padding:14px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+table.compare thead th{background:var(--teal-deep);color:#fff;font-size:13px;letter-spacing:.6px;text-transform:uppercase}
+table.compare tbody tr:last-child td{border-bottom:0}
+table.compare .price{font-weight:900;font-size:18px;color:var(--teal-deep);white-space:nowrap}
+table.compare tr.us{background:var(--teal-pale)}
+table.compare tr.us .price{color:var(--teal-dark)}
+.tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.tag.you{background:#fee2e2;color:#991b1b}
+.tag.managed{background:var(--teal);color:#fff}
+.small{font-size:12.5px;color:var(--muted)}
+
+/* Planes como bloques de agenda */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.plan{border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
+.plan-top{padding:16px 20px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.plan .slot{font-size:11.5px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal)}
+.plan h3{font-size:20px;color:var(--teal-deep);margin-top:3px}
+.plan .amount{font-size:36px;font-weight:900;color:var(--teal-deep);line-height:1}
+.plan .amount small{font-size:14px;font-weight:700;color:var(--muted)}
+.plan ul{list-style:none;padding:14px 20px 20px}
+.plan li{padding:7px 0 7px 26px;position:relative;font-size:15px;color:#33524e;border-bottom:1px dashed var(--line)}
+.plan li:last-child{border-bottom:0}
+.plan li::before{content:"✓";position:absolute;left:0;top:7px;width:19px;height:19px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);font-size:11px;font-weight:900;display:grid;place-items:center}
+.plan.featured{border:2px solid var(--teal);box-shadow:0 12px 30px rgba(15,118,110,.15)}
+.plan.featured .plan-top{background:var(--teal-pale);padding-bottom:14px}
+.badge{background:var(--teal);color:#fff;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.terms{margin-top:14px;font-size:14px;color:#3d5a56;background:#f7fbfa;border:1px dashed var(--line);border-radius:10px;padding:13px 16px}
+
+/* CTA + formulario */
+.cta-sec{background:var(--teal-deep);color:#fff;border-radius:22px;padding:34px;margin-bottom:26px;box-shadow:0 18px 50px rgba(8,63,58,.25)}
+.cta-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:30px}
+.cta-sec h2{font-size:clamp(24px,3.4vw,32px);line-height:1.15;letter-spacing:-.3px}
+.cta-sec h2 small{display:block;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:#5eead4;margin-bottom:8px}
+.cta-sec p{color:#ccfbf1;margin-top:10px;font-size:15.5px;max-width:420px}
+.btn-wa{display:inline-flex;align-items:center;gap:10px;background:var(--wa);color:#fff;text-decoration:none;font-weight:900;font-size:17px;padding:15px 24px;border-radius:999px;margin-top:20px;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:background .15s}
+.btn-wa:hover{background:var(--wa-dark)}
+.btn-wa .wa-ic{width:24px;height:24px;flex:0 0 auto}
+.cta-alt{font-size:13.5px;color:#99f6e4;margin-top:12px}
+form{background:#fff;border-radius:16px;padding:22px;color:var(--ink)}
+form h3{color:var(--teal-deep);font-size:18px;margin-bottom:4px}
+form p{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:800;color:var(--teal-deep);letter-spacing:.3px;margin:12px 0 5px}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit;color:var(--ink);background:#fbfdfe}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal-mid);border-color:var(--teal-mid)}
+textarea{resize:vertical;min-height:84px}
+.btn-submit{width:100%;margin-top:18px;background:var(--teal);color:#fff;border:0;border-radius:999px;padding:14px 20px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
+.btn-submit:hover{background:var(--teal-dark)}
+
+footer{padding:6px 0 34px;text-align:center;color:var(--muted);font-size:13.5px}
+footer b{color:var(--teal-deep)}
+footer .fine{font-size:12px;margin-top:5px;color:#87a19d}
+
+/* Responsive */
+@media(max-width:860px){
+  .steps{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:0}
+  .chat-wrap,.plans,.cta-grid{grid-template-columns:1fr}
+  .sheet-head,.how,.sec{padding-left:20px;padding-right:20px}
+  .week-strip{margin-left:20px;margin-right:20px}
+  .cta-sec{padding:26px 20px}
+  .agenda{overflow-x:auto}
+  .agenda-head,.agenda-row{min-width:640px}
+}
+@media(max-width:520px){
+  .week-strip div{font-size:10px;padding:8px 2px}
+  .week-strip div span{font-size:16px}
+  .topbar .clock{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <div class="brand-mark">▦</div>
+      <div>CITAS SIN HUECOS<small>Agenda llena, semana tras semana</small></div>
+    </div>
+    <div class="clock">Lun – Sáb &nbsp;·&nbsp; <b>Tu agenda, cuidada todos los días</b></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <main class="sheet">
+
+    <!-- TITULAR -->
+    <div class="sheet-head">
+      <span class="kicker">Para barberías · salones de uñas · clínicas dentales</span>
+      <h1>Tu agenda, <span class="hl">sin huecos</span>: recordamos cada cita y rellenamos cada cancelación.</h1>
+      <p class="lede"><b>Citas Sin Huecos</b> es un servicio <b>manejado</b> de recordatorios de citas y relleno de cancelaciones. Enviamos recordatorios automáticos bilingües —en español e inglés— por mensaje de texto y WhatsApp antes de cada cita, el cliente confirma con un toque, y si alguien cancela, <b>ese hueco se ofrece enseguida a tu lista de espera</b>. Tú no configuras nada: nuestro equipo lo instala y lo maneja por ti.</p>
+    </div>
+
+    <div class="week-strip" aria-hidden="true">
+      <div class="today">Lunes<span>9</span></div>
+      <div>Martes<span>10</span></div>
+      <div>Miércoles<span>11</span></div>
+      <div>Jueves<span>12</span></div>
+      <div>Viernes<span>13</span></div>
+      <div>Sábado<span>14</span></div>
+    </div>
+
+    <!-- CÓMO FUNCIONA -->
+    <section class="how">
+      <h2><small>Cómo funciona</small>Tres pasos, y la agenda se cuida sola</h2>
+      <div class="steps">
+        <div class="step">
+          <span class="n">1</span>
+          <div class="time">Antes de la cita</div>
+          <h3>Recordatorio automático</h3>
+          <p>Cada cliente recibe su recordatorio bilingüe por texto y WhatsApp, con el día, la hora y el servicio. Sin que tú ni tu equipo marquen un solo número.</p>
+        </div>
+        <div class="step">
+          <span class="n">2</span>
+          <div class="time">Respuesta del cliente</div>
+          <h3>Confirmación en un toque</h3>
+          <p>El cliente confirma su cita respondiendo el mensaje. Tú ves quién confirmó y quién no ha respondido, sin perseguir a nadie por teléfono.</p>
+        </div>
+        <div class="step fill">
+          <span class="n">3</span>
+          <div class="time">Si alguien cancela</div>
+          <h3>El hueco se rellena solo</h3>
+          <p>Al liberarse un espacio, se ofrece de inmediato a las personas de tu lista de espera. La primera que acepta, se queda con el hueco. La silla no se queda vacía.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRUEBA VISIBLE: AGENDA -->
+    <section class="sec">
+      <span class="muestra-tag">Muestra</span>
+      <h2 style="margin-top:12px"><small>Prueba visible · Semana de ejemplo</small>Así se ve una cancelación que no se pierde</h2>
+      <p class="intro">Esto es una <b>semana de muestra</b> de una barbería. Fíjate en el jueves a las 3:00&nbsp;p.&nbsp;m.: la cita se cancela — y el mismo hueco aparece rellenado minutos después con una clienta de la lista de espera.</p>
+
+      <div class="agenda" role="img" aria-label="Agenda semanal de muestra: el jueves a las 3 de la tarde una cita aparece cancelada y el mismo hueco aparece rellenado desde la lista de espera">
+        <div class="agenda-head">
+          <div>Hora</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+        </div>
+        <div class="agenda-row">
+          <div class="hour">10:00 a. m.</div>
+          <div class="cell"><div class="appt ok"><b>Corte — Carlos M.</b><span class="st">✓ Confirmada</span></div></div>
+          <div class="cell empty"></div>
+          <div class="cell"><div class="appt ok"><b>Manicura — Ana P.</b><span class="st">✓ Confirmada</span></div></div>
+          <div class="cell"><div class="appt ok"><b>Limpieza dental — José R.</b><span class="st">✓ Confirmada</span></div></div>
+          <div class="cell empty"></div>
+          <div class="cell"><div class="appt ok"><b>Corte + barba — Luis T.</b><span class="st">✓ Confirmada</span></div></div>
+        </div>
+        <div class="agenda-row">
+          <div class="hour">3:00 p. m.</div>
+          <div class="cell"><div class="appt ok"><b>Degradado — Miguel A.</b><span class="st">✓ Confirmada</span></div></div>
+          <div class="cell empty"></div>
+          <div class="cell"><div class="appt ok"><b>Pedicura — Rosa L.</b><span class="st">✓ Confirmada</span></div></div>
+          <div class="cell"><div class="appt cancel"><b>Corte — Daniel V.</b><span class="st">✕ Cancelada 1:42 p. m.</span></div></div>
+          <div class="cell arrow-cell">→</div>
+          <div class="cell"><div class="appt filled"><b>Ese hueco: Corte — Daniel V. → María G.</b><span class="st">✓ Rellenado — de la lista de espera</span></div></div>
+        </div>
+        <div class="agenda-row">
+          <div class="hour">5:30 p. m.</div>
+          <div class="cell empty"></div>
+          <div class="cell"><div class="appt ok"><b>Barba — Pedro S.</b><span class="st">✓ Confirmada</span></div></div>
+          <div class="cell empty"></div>
+          <div class="cell"><div class="appt ok"><b>Uñas acrílicas — Karla D.</b><span class="st">✓ Confirmada</span></div></div>
+          <div class="cell"><div class="appt ok"><b>Revisión dental — Fam. Ortiz</b><span class="st">✓ Confirmada</span></div></div>
+          <div class="cell empty"></div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:var(--teal-soft);border:1px solid var(--teal-mid)"></i> Cita confirmada</span>
+        <span><i class="dot" style="background:#fecaca;border:1px solid var(--red)"></i> Cancelada</span>
+        <span><i class="dot" style="background:#bbf7d0;border:1px solid var(--green)"></i> Rellenada desde la lista de espera</span>
+      </div>
+      <p class="note">Agenda ilustrativa de muestra, con nombres de ejemplo. No es la agenda real de ningún negocio.</p>
+    </section>
+
+    <!-- PRUEBA VISIBLE: CONVERSACIÓN -->
+    <section class="sec alt">
+      <span class="muestra-tag">Muestra</span>
+      <h2 style="margin-top:12px"><small>Prueba visible · Conversación de ejemplo</small>Así suena el recordatorio… y así se rellena el hueco</h2>
+
+      <div class="chat-wrap">
+        <div class="phone" aria-label="Conversación de WhatsApp de muestra">
+          <div class="phone-screen">
+            <div class="phone-head">
+              <div class="avatar">B</div>
+              <div><b>Barbería El Buen Corte</b><small>en línea</small></div>
+            </div>
+            <div class="chat">
+              <div class="day">JUEVES</div>
+              <div class="bubble in">
+                <div class="who">Recordatorio automático</div>
+                Hola, Carlos 👋 Te recordamos tu cita de mañana <b>viernes a las 10:00 a. m.</b> para corte con Miguel. Responde <b>SÍ</b> para confirmar o <b>NO</b> si necesitas cambiarla.
+                <span class="t">9:02 a. m.</span>
+              </div>
+              <div class="bubble out">
+                SÍ, confirmado. ¡Nos vemos mañana!
+                <span class="t">9:15 a. m. ✓✓</span>
+              </div>
+              <div class="bubble in">
+                <div class="who">Aviso de hueco libre</div>
+                ¡Hola, María! Se liberó un espacio <b>hoy jueves a las 3:00 p. m.</b> para corte. Estabas en nuestra lista de espera: ¿lo quieres? Responde <b>LO QUIERO</b> y queda tuyo.
+                <span class="t">1:47 p. m.</span>
+              </div>
+              <div class="bubble out">
+                ¡LO QUIERO! Gracias 🙌
+                <span class="t">1:49 p. m. ✓✓</span>
+              </div>
+              <div class="bubble in">
+                Perfecto, María ✅ Tu cita quedó para <b>hoy a las 3:00 p. m.</b> Te enviamos tu recordatorio antes de la hora. ¡Te esperamos!
+                <span class="t">1:49 p. m.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-points">
+          <h3>Lo que pasa en esta conversación de muestra</h3>
+          <ul>
+            <li><b>Recordatorio en español, claro y a tiempo:</b> día, hora, servicio y quién atiende. El cliente no tiene que adivinar nada.</li>
+            <li><b>Confirmación simple:</b> el cliente responde SÍ y la cita queda confirmada. Si responde NO, el hueco se libera enseguida — no a última hora.</li>
+            <li><b>Relleno en minutos:</b> el espacio liberado se ofrece a la lista de espera y la primera persona que acepta se lo queda. En la muestra: cancelación a la 1:42, hueco rellenado a la 1:49.</li>
+            <li><b>Cero trabajo para tu equipo:</b> nadie llamó, nadie escribió a mano. El sistema lo hizo y tu agenda quedó llena.</li>
+          </ul>
+          <p class="note">Conversación ilustrativa de muestra. Los nombres, el negocio y las horas son de ejemplo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARACIÓN -->
+    <section class="sec">
+      <h2><small>Comparación honesta</small>Software que tú configuras vs. un servicio que lo hace por ti</h2>
+      <div class="pain">
+        <div class="big">💺</div>
+        <p><b>El costo de una silla vacía:</b> un solo cliente que no llega cada semana —un solo no-show semanal— en una barbería o un salón significa <b>cientos de dólares al mes</b> en horas muertas que ya no se recuperan. La cita perdida no vuelve; el hueco rellenado, sí.</p>
+      </div>
+
+      <table class="compare">
+        <thead>
+          <tr><th>Opción</th><th>Precio</th><th>¿Quién lo configura y lo maneja?</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Apptoto</b><br><span class="small">Software de recordatorios</span></td>
+            <td><span class="price">$30/mes</span><br><span class="small">+ $10 por cada usuario extra</span></td>
+            <td><span class="tag you">Tú lo configuras</span><br><span class="small">Compras el programa y lo instalas, lo ajustas y lo atiendes tú.</span></td>
+          </tr>
+          <tr>
+            <td><b>Weave</b><br><span class="small">Plataforma para clínicas y oficinas</span></td>
+            <td><span class="price">~$199/mes</span></td>
+            <td><span class="small">Plataforma amplia, pensada para oficinas con personal administrativo que la opere.</span></td>
+          </tr>
+          <tr class="us">
+            <td><b>Citas Sin Huecos</b><br><span class="small">Servicio manejado de recordatorios + relleno</span></td>
+            <td><span class="price">desde $39/mes</span></td>
+            <td><span class="tag managed">Instalado y manejado por nosotros</span><br><span class="small">No configuras nada. Lo instalamos, lo operamos y te reportamos.</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Precios de referencia de las páginas públicas de cada proveedor al momento de publicar esta página. Los precios de terceros pueden cambiar; verifica siempre el precio vigente con cada proveedor.</p>
+    </section>
+
+    <!-- PLANES -->
+    <section class="sec alt">
+      <h2><small>Planes</small>Dos bloques, sin sorpresas</h2>
+      <div class="plans">
+        <div class="plan">
+          <div class="plan-top">
+            <div>
+              <div class="slot">Bloque básico · Lun a Sáb</div>
+              <h3>Recordatorios</h3>
+            </div>
+            <div class="amount">$39<small>/mes</small></div>
+          </div>
+          <ul>
+            <li>Recordatorios bilingües automáticos por texto y WhatsApp</li>
+            <li>Confirmación del cliente en un toque</li>
+            <li>Instalado y manejado por nuestro equipo — tú no configuras nada</li>
+            <li>Para barberías, salones de uñas y clínicas dentales</li>
+          </ul>
+        </div>
+        <div class="plan featured">
+          <div class="plan-top">
+            <div>
+              <div class="slot">Bloque completo · Lun a Sáb</div>
+              <h3>Sin Huecos</h3>
+            </div>
+            <span class="badge">El que rellena</span>
+          </div>
+          <div style="padding:14px 20px 0"><span class="amount" style="font-size:36px;font-weight:900;color:var(--teal-deep)">$79<small style="font-size:14px;font-weight:700;color:var(--muted)">/mes</small></span></div>
+          <ul>
+            <li>Todo lo del plan de $39</li>
+            <li><b>Relleno de cancelaciones</b> con tu lista de espera: el hueco se ofrece solo</li>
+            <li><b>Reporte mensual de no-shows</b>: cuántas citas se perdieron y cuántas se rescataron</li>
+            <li>Instalado y manejado por nuestro equipo</li>
+          </ul>
+        </div>
+      </div>
+      <p class="terms"><b>Sin contrato forzoso.</b> Puedes cancelar cuando quieras. El cobro se coordina directamente contigo al contratar el servicio — sin cargos escondidos y sin sorpresas. Nuestro trabajo reduce los no-shows y rescata cancelaciones; ningún servicio serio puede garantizarte cero ausencias, y nosotros no te lo vamos a prometer.</p>
+    </section>
+
+  </main>
+
+  <!-- CTA -->
+  <section class="cta-sec" id="contacto">
+    <div class="cta-grid">
+      <div>
+        <h2><small>Reserva tu instalación</small>Deja de perder citas. Empieza esta semana.</h2>
+        <p>Escríbenos por WhatsApp o llena el formulario. Te explicamos cómo quedaría tu agenda, qué plan te conviene y cuándo lo dejamos instalado y funcionando.</p>
+        <a class="btn-wa" href="https://wa.me/12406590154?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20Citas%20Sin%20Huecos%20para%20mi%20negocio" target="_blank" rel="noopener">
+          <svg class="wa-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+          Escríbenos por WhatsApp
+        </a>
+        <p class="cta-alt">Respuesta en horario de negocio. También puedes llamar al mismo número: (240) 659-0154.</p>
+      </div>
+
+      <form action="https://formsubmit.co/leydelswing@gmail.com" method="POST">
+        <h3>Pide información sin compromiso</h3>
+        <p>Déjanos tus datos y te contactamos para coordinar la instalación.</p>
+        <input type="hidden" name="_subject" value="Citas Sin Huecos — nuevo interesado">
+        <input type="hidden" name="_captcha" value="false">
+
+        <label for="nombre">Tu nombre</label>
+        <input type="text" id="nombre" name="nombre" required autocomplete="name" placeholder="Ej.: María González">
+
+        <label for="negocio">Nombre de tu negocio</label>
+        <input type="text" id="negocio" name="negocio" required autocomplete="organization" placeholder="Ej.: Barbería El Buen Corte">
+
+        <label for="telefono">Tu teléfono / WhatsApp</label>
+        <input type="tel" id="telefono" name="telefono" required autocomplete="tel" placeholder="Ej.: (240) 555-0123">
+
+        <label for="plan">Plan que te interesa</label>
+        <select id="plan" name="plan" required>
+          <option value="" disabled selected>Escoge un plan…</option>
+          <option value="$39/mes — Recordatorios bilingües, instalados y manejados">$39/mes — Recordatorios bilingües, instalados y manejados</option>
+          <option value="$79/mes — Recordatorios + relleno de cancelaciones + reporte mensual">$79/mes — Recordatorios + relleno de cancelaciones + reporte mensual</option>
+        </select>
+
+        <label for="mensaje">Mensaje (opcional)</label>
+        <textarea id="mensaje" name="mensaje" placeholder="Cuéntanos: ¿qué tipo de negocio tienes y cuántas citas manejas por semana?"></textarea>
+
+        <button type="submit" class="btn-submit">Quiero mi agenda sin huecos →</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <b>Citas Sin Huecos</b> — Recordatorios de citas y relleno de cancelaciones, instalados y manejados por nosotros.<br>
+    Un servicio de <b>Profe Shop</b>.
+    <div class="fine">Las agendas y conversaciones mostradas en esta página son muestras ilustrativas. Los precios de terceros son de referencia y pueden cambiar.</div>
+  </footer>
+</div>
+
+</body>
+</html>
